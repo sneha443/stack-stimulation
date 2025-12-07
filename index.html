@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Warehouse Box / URL Stack Simulation</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f0f8ff;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 50px;
+  }
+  .container {
+    width: 500px;
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.25);
+    text-align: center;
+  }
+  h2 { color: #00796b; margin-bottom: 20px; }
+  input {
+    padding: 10px;
+    width: 70%;
+    border-radius: 8px;
+    border: 2px solid #00796b;
+    margin-bottom: 10px;
+    font-size: 16px;
+  }
+  button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    margin: 5px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 15px;
+  }
+  .add-btn { background: #0288d1; color: white; }
+  .add-btn:hover { opacity: 0.8; }
+  .remove-btn { background: #d32f2f; color: white; }
+  .remove-btn:hover { opacity: 0.8; }
+  .display-btn { background: #388e3c; color: white; }
+  .display-btn:hover { opacity: 0.8; }
+
+  .stack {
+    margin-top: 20px;
+    min-height: 200px;
+    max-height: 300px;
+    border: 2px solid #00796b;
+    border-radius: 15px;
+    background: #e0f7fa;
+    padding: 10px;
+    display: flex;
+    flex-direction: column-reverse;
+    overflow-y: auto;
+  }
+  .box {
+    background: #0288d1;
+    color: white;
+    margin: 5px 0;
+    padding: 10px;
+    border-radius: 10px;
+    font-weight: bold;
+    animation: slide 0.4s ease-in-out;
+  }
+  .pop {
+    background: #d32f2f !important;
+    animation: popAnim 0.4s forwards;
+  }
+  @keyframes slide {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes popAnim {
+    from { transform: translateY(0); opacity: 1; }
+    to { transform: translateY(-50px); opacity: 0; }
+  }
+  #currentBox {
+    min-height:30px; 
+    border:1px solid #00796b; 
+    border-radius:8px; 
+    padding:10px; 
+    margin-top:10px;
+    font-weight: bold;
+    background: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Warehouse Box / URL Stack Simulation</h2>
+  <input id="boxInput" type="text" placeholder="Enter Box Name or URL"><br>
+  <button class="add-btn" onclick="addBox()">ADD</button>
+  <button class="remove-btn" onclick="removeBox()">REMOVE</button>
+  <button class="display-btn" onclick="displayBox()">DISPLAY TOP</button>
+
+  <h3>Stack</h3>
+  <div class="stack" id="stackBox"></div>
+
+  <h3>Top Item</h3>
+  <div id="currentBox">No item in stack</div>
+</div>
+
+<script>
+  let stack = [];
+  let current = null; // no current item initially
+
+  function addBox() {
+    const boxName = document.getElementById("boxInput").value.trim();
+    if(!boxName) return alert("Enter a box/URL name!");
+
+    if(current !== null) {
+      stack.push(current); // push current into stack
+      renderStack();
+    }
+
+    current = boxName; // new item becomes current
+    document.getElementById("boxInput").value = "";
+    updateCurrentBox();
+  }
+
+  function removeBox() {
+    if(current === null && stack.length === 0) {
+      alert("Stack is empty");
+      return;
+    }
+
+    const stackBox = document.getElementById("stackBox");
+    const lastItem = stackBox.lastElementChild;
+    if(lastItem) lastItem.classList.add("pop");
+
+    setTimeout(() => {
+      // Pop current if stack has items, else null
+      if(stack.length > 0) {
+        current = stack.pop();
+      } else {
+        current = null; // stack is empty
+      }
+      renderStack();
+      updateCurrentBox();
+      alert("Item Removed Successfully");
+    }, 400);
+  }
+
+  function displayBox() {
+    if(current === null) alert("No item in stack");
+    else alert(current);
+  }
+
+  function updateCurrentBox() {
+    document.getElementById("currentBox").innerText = current || "No item in stack";
+  }
+
+  function renderStack() {
+    const stackBox = document.getElementById("stackBox");
+    stackBox.innerHTML = "";
+    stack.forEach(item => {
+      const div = document.createElement("div");
+      div.className = "box";
+      div.innerText = item;
+      stackBox.appendChild(div);
+    });
+  }
+</script>
+
+</body>
+</html>
